@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; justify-content: center; align-items: center; padding: 4px; }
+  .player { width: 100%; max-width: 380px; background: linear-gradient(145deg, #120c10 0%, #090909 60%, #161108 100%); border: 1px solid rgba(212, 175, 55, 0.6); border-radius: 999px; padding: 8px 12px; color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,0.6), 0 0 10px rgba(255,105,180,0.18); display: flex; align-items: center; gap: 10px; }
+  .play-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #f5d77f; background: linear-gradient(135deg, #ff69b4 0%, #d4af37 100%); color: #0a0a0a; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .info { flex-grow: 1; min-width: 0; }
+  .top-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .title { font-size: 12px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .time { font-size: 10px; color: #d4af37; flex-shrink: 0; }
+  input[type=range] { width: 100%; accent-color: #ff69b4; height: 3px; cursor: pointer; margin-top: 4px; display: block; }
+  .nav { display: flex; gap: 4px; flex-shrink: 0; }
+  .nav button { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px solid rgba(212,175,55,0.45); color: #f5d77f; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="player">
+  <button class="play-btn" id="playBtn">
+    <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="#0a0a0a"><path d="M8 5v14l11-7z"/></svg>
+    <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="#0a0a0a" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+  </button>
+  <div class="info">
+    <div class="top-row">
+      <div class="title" id="title">✦ vault radio • tap play</div>
+      <span class="time" id="time">⇄</span>
+    </div>
+    <input type="range" id="seek" value="0" min="0" max="100" step="0.1">
+  </div>
+  <div class="nav">
+    <button id="prevBtn" title="previous"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+    <button id="nextBtn" title="next"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+  </div>
+</div>
+<audio id="audio" preload="none"></audio>
+<script>
+  const tracks = [
+    { t: "pistachios • brent faiyaz", s: "https://raw.githubusercontent.com/misssmya12/vaultmusic/main/Brent%20Faiyaz%20-%20Pistachios%20%5BOfficial%20Video%5D%20-%20(320%20Kbps).mp3" },
+    { t: "the beach • givēon", s: "https://raw.githubusercontent.com/misssmya12/vaultmusic/main/GIV%C4%92ON%20-%20The%20Beach%20(Official%20Audio).mp3" },
+    { t: "barbie doll • hurricane wisdom", s: "https://raw.githubusercontent.com/misssmya12/vaultmusic/main/Hurricane%20Wisdom%20-%20Barbie%20Doll%20(Lyrics)%20-%20(320%20Kbps).mp3" },
+    { t: "powerhouse • hurricane wisdom", s: "https://raw.githubusercontent.com/misssmya12/vaultmusic/main/Hurricane%20Wisdom%20-%20Powerhouse%20(Official%20Music%20Video)%20-%20(256%20Kbps).mp3" },
+    { t: "no mileage • loe shimmy", s: "https://raw.githubusercontent.com/misssmya12/vaultmusic/main/Loe%20Shimmy%20-%20No%20Mileage%20(Official%20Music%20Video)%20-%20(192%20Kbps).mp3" },
+    { t: "rent free • sailorr", s: "https://raw.githubusercontent.com/misssmya12/vaultmusic/main/SAILORR%20-%20RENT%20FREE%20(Official%20Lyric%20Video)%20-%20(128%20Kbps).mp3" },
+    { t: "all that matters • justin bieber", s: "https://raw.githubusercontent.com/misssmya12/vaultmusic/main/justin-bieber-all-that-matters_(MP3.co).mp3" }
+  ];
+  const audio = document.getElementById("audio");
+  const playBtn = document.getElementById("playBtn");
+  const playIcon = document.getElementById("playIcon");
+  const pauseIcon = document.getElementById("pauseIcon");
+  const titleEl = document.getElementById("title");
+  const timeEl = document.getElementById("time");
+  const seekEl = document.getElementById("seek");
+  let idx = -1, history = [];
+
+  function playTrack(i, pushHist = true) {
+    idx = i;
+    if (pushHist) history.push(i);
+    audio.src = tracks[i].s;
+    titleEl.textContent = tracks[i].t;
+    audio.play();
+  }
+
+  function nextRandom() {
+    let i = idx;
+    while (i === idx && tracks.length > 1) i = Math.floor(Math.random() * tracks.length);
+    playTrack(i, true);
+  }
+
+  playBtn.onclick = () => {
+    if (idx === -1) nextRandom();
+    else if (audio.paused) audio.play();
+    else audio.pause();
+  };
+
+  document.getElementById("nextBtn").onclick = nextRandom;
+  document.getElementById("prevBtn").onclick = () => {
+    if (history.length > 1) { history.pop(); playTrack(history[history.length - 1], false); }
+    else nextRandom();
+  };
+
+  audio.onplay = () => { playIcon.style.display = "none"; pauseIcon.style.display = "block"; };
+  audio.onpause = () => { playIcon.style.display = "block"; pauseIcon.style.display = "none"; };
+  audio.onended = nextRandom;
+  audio.ontimeupdate = () => {
+    if (audio.duration) {
+      seekEl.value = (audio.currentTime / audio.duration) * 100;
+      const m = Math.floor(audio.currentTime / 60), s = Math.floor(audio.currentTime % 60);
+      timeEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    }
+  };
+  seekEl.oninput = () => { if (audio.duration) audio.currentTime = (seekEl.value / 100) * audio.duration; };
+</script>
+</body>
+</html>
